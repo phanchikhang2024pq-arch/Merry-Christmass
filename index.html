@@ -1,0 +1,511 @@
+# Merry-Christmass
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas - Chí Khang</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #08020c;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+}
+
+canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* NÚT NHẠC */
+#musicBtn {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    z-index: 999;
+    padding: 12px 18px;
+    border-radius: 30px;
+    border: 1px solid gold;
+    background: #751b46;
+    color: white;
+    box-shadow: 0 0 15px pink;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+/* THIỆP NOEL */
+#card {
+    position: fixed;
+    bottom: 3%;
+    left: 50%;
+    width: 88%;
+    max-width: 400px;
+    padding: 16px;
+    text-align: center;
+    color: #ffe4f2;
+    background: rgba(35, 8, 30, 0.88);
+    border: 1px solid #ff80bd;
+    border-radius: 20px;
+    box-shadow: 0 0 25px #ff4da6;
+    transform: translateX(-50%) scale(0);
+    transition: transform 1s;
+    pointer-events: none;
+}
+
+#card.show {
+    transform: translateX(-50%) scale(1);
+}
+
+h1 {
+    font-size: 27px;
+    color: #ffb6d9;
+    font-style: italic;
+    text-shadow: 0 0 15px #ff4da6;
+}
+
+#message {
+    font-size: 15px;
+    line-height: 1.5;
+    margin-top: 8px;
+    white-space: pre-line;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="scene"></canvas>
+
+<!-- NHẠC GIÁNG SINH -->
+<audio id="music" loop>
+    <source src="noel.mp3" type="audio/mpeg">
+</audio>
+
+<button id="musicBtn" onclick="playNoel()">
+    🎵 Merry Christmas
+</button>
+
+<!-- THIỆP LỜI CHÚC -->
+<div id="card">
+    <h1>🎄 Merry Christmas 🎄</h1>
+    <p id="message"></p>
+</div>
+
+<script>
+
+// =============================
+// ĐIỀU KHIỂN NHẠC NOEL
+// =============================
+
+const music = document.getElementById("music");
+
+async function playNoel() {
+    const btn = document.getElementById("musicBtn");
+
+    if (music.paused) {
+        try {
+            await music.play();
+            btn.innerHTML = "🔇 Tắt nhạc";
+        } catch (e) {
+            btn.innerHTML = "🎵 Nhấn để phát nhạc";
+        }
+    } else {
+        music.pause();
+        btn.innerHTML = "🎵 Merry Christmas";
+    }
+}
+
+// =============================
+// TÊN VÀ LỜI CHÚC
+// =============================
+
+const NAME = "Hoàng Yến";
+
+const greeting = `Hoàng Yến
+Giáng sinh an lành! ❤️
+Chúc Hoàng Yến luôn bình an, vui vẻ,
+hạnh phúc và gặp nhiều may mắn.
+Merry Christmas! 🎁`;
+
+const canvas = document.getElementById("scene");
+const ctx = canvas.getContext("2d");
+const card = document.getElementById("card");
+const message = document.getElementById("message");
+
+let W, H, cx, base, treeH, S;
+
+function resize() {
+    W = innerWidth;
+    H = innerHeight;
+
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    cx = W / 2;
+
+    base = H * 0.73;
+    treeH = Math.min(H * 0.63, W * 1.3);
+
+    S = treeH / 500;
+}
+
+resize();
+addEventListener("resize", resize);
+
+// =============================
+// TUYẾT RƠI
+// =============================
+
+const snow = Array.from({length: 130}, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: Math.random() * 2 + 0.4,
+    speed: Math.random() * 0.06 + 0.02
+}));
+
+// =============================
+// TÊN RƠI
+// =============================
+
+const names = Array.from({length: 25}, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    size: Math.random() * 4 + 9,
+    speed: Math.random() * 0.04 + 0.02,
+    phase: Math.random() * 6.28
+}));
+
+// =============================
+// SAO, QUÀ VÀ CHUÔNG
+// =============================
+
+const icons = ["⭐", "🎁", "🔔", "🔔", "✨"];
+
+const gifts = Array.from({length: 40}, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    size: Math.random() * 12 + 15,
+    speed: Math.random() * 0.05 + 0.02,
+    icon: icons[Math.floor(Math.random() * icons.length)],
+    phase: Math.random() * 6.28
+}));
+
+// =============================
+// HẠT ÁNH SÁNG CÂY THÔNG
+// =============================
+
+const particles = Array.from({length: 6500}, () => ({
+    h: Math.random(),
+    a: Math.random() * Math.PI * 2,
+    r: Math.sqrt(Math.random()),
+    size: Math.random() * 1.5 + 0.5,
+    phase: Math.random() * 6.28
+}));
+
+function dot(x, y, r, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+// =============================
+// TRÁI TIM TRÊN ĐỈNH
+// =============================
+
+function heart(x, y, s) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0.8);
+    ctx.bezierCurveTo(-2, -0.3, -1, -1.6, 0, -0.6);
+    ctx.bezierCurveTo(1, -1.6, 2, -0.3, 0, 0.8);
+
+    ctx.closePath();
+    ctx.strokeStyle = "#ffe1f3";
+    ctx.shadowColor = "#ff3399";
+    ctx.shadowBlur = 25;
+    ctx.lineWidth = 0.14;
+    ctx.stroke();
+
+    ctx.restore();
+}
+
+// =============================
+// CÂY NOEL ÁNH SÁNG
+// =============================
+
+function drawTree(t, progress) {
+
+    for (const p of particles) {
+
+        if (p.h > progress) continue;
+
+        const a = p.a + t * 0.35;
+        const r = (1 - p.h) * treeH * 0.28 * p.r;
+
+        const x = cx + Math.cos(a) * r;
+        const y = base - p.h * treeH
+            + Math.sin(a) * r * 0.14;
+
+        const alpha = 0.45 + 0.55 *
+            Math.abs(Math.sin(t * 2 + p.phase));
+
+        dot(
+            x, y,
+            Math.max(0.6, p.size * S),
+            `rgba(255,180,225,${alpha})`
+        );
+    }
+
+    // Đường ánh sáng xoắn quanh cây
+    ctx.save();
+
+    ctx.strokeStyle = "#ff9bd3";
+    ctx.shadowColor = "#ff3399";
+    ctx.shadowBlur = 18;
+    ctx.lineWidth = Math.max(1.3, 2.5 * S);
+
+    ctx.beginPath();
+
+    for (let i = 0; i <= 1500; i++) {
+
+        const h = i / 1500;
+        if (h > progress) break;
+
+        const a = h * 42 + t * 0.7;
+        const r = (1 - h) * treeH * 0.28;
+
+        const x = cx + Math.cos(a) * r;
+        const y = base - h * treeH
+            + Math.sin(a) * r * 0.14;
+
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+
+    ctx.stroke();
+    ctx.restore();
+
+    // Vòng sáng dưới gốc cây
+    ctx.save();
+
+    ctx.strokeStyle = "#ff9bd3";
+    ctx.shadowColor = "#ff3399";
+    ctx.shadowBlur = 20;
+
+    for (let i = 0; i < 4; i++) {
+
+        ctx.beginPath();
+
+        ctx.ellipse(
+            cx, base,
+            (120 + i * 12) * S,
+            (12 + i * 3) * S,
+            0, 0, Math.PI * 2
+        );
+
+        ctx.stroke();
+    }
+
+    ctx.restore();
+
+    // Trái tim trên đỉnh cây
+    if (progress >= 1) {
+        heart(cx, base - treeH - 15 * S, 18 * S);
+    }
+}
+
+// =============================
+// TÊN RƠI NHẸ NHÀNG
+// =============================
+
+function drawNames(t, dt) {
+
+    ctx.save();
+
+    ctx.textAlign = "center";
+    ctx.shadowColor = "#ff3399";
+    ctx.shadowBlur = 7;
+
+    for (const n of names) {
+
+        n.y += n.speed * dt;
+
+        if (n.y > 1.05) {
+            n.y = -0.05;
+            n.x = Math.random();
+        }
+
+        const x = n.x * W + Math.sin(t + n.phase) * 8;
+        const y = n.y * H;
+
+        ctx.font = `italic ${n.size}px Georgia`;
+        ctx.fillStyle = "rgba(255,180,220,0.65)";
+        ctx.fillText(NAME, x, y);
+    }
+
+    ctx.restore();
+}
+
+// =============================
+// CHUÔNG, SAO VÀ QUÀ RƠI
+// =============================
+
+function drawGifts(t, dt) {
+
+    for (const g of gifts) {
+
+        g.y += g.speed * dt;
+
+        if (g.y > 1.05) {
+            g.y = -0.05;
+            g.x = Math.random();
+        }
+
+        const x = g.x * W + Math.sin(t + g.phase) * 12;
+        const y = g.y * H;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(Math.sin(t * 2 + g.phase) * 0.3);
+
+        ctx.font = `${g.size}px Arial`;
+        ctx.textAlign = "center";
+        ctx.shadowColor = "#ffd45c";
+        ctx.shadowBlur = 12;
+
+        ctx.fillText(g.icon, 0, 0);
+
+        ctx.restore();
+    }
+}
+
+// =============================
+// TUYẾT RƠI LIÊN TỤC
+// =============================
+
+function drawSnow(t, dt) {
+
+    for (const f of snow) {
+
+        f.y += f.speed * dt;
+
+        f.x += Math.sin(t + f.y * 5) * dt * 0.012;
+
+        if (f.y > 1) {
+            f.y = 0;
+            f.x = Math.random();
+        }
+
+        dot(
+            f.x * W,
+            f.y * H,
+            f.r,
+            "rgba(255,255,255,0.85)"
+        );
+    }
+}
+
+// =============================
+// HIỆU ỨNG CHÍNH
+// =============================
+
+let start = performance.now();
+let last = start;
+
+function draw(now) {
+
+    const t = (now - start) / 1000;
+    const dt = Math.min((now - last) / 1000, 0.05);
+
+    last = now;
+
+    const cycle = t % 30;
+
+    const progress = Math.min(
+        1, Math.max(0, (cycle - 1) / 6)
+    );
+
+    ctx.fillStyle = "#08020c";
+    ctx.fillRect(0, 0, W, H);
+
+    const bg = ctx.createRadialGradient(
+        cx, base - treeH * 0.4, 0,
+        cx, base - treeH * 0.4, treeH * 0.8
+    );
+
+    bg.addColorStop(0, "#60183e");
+    bg.addColorStop(0.5, "#25091d");
+    bg.addColorStop(1, "#08020c");
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    drawTree(t, progress);
+    drawNames(t, dt);
+    drawGifts(t, dt);
+    drawSnow(t, dt);
+
+    requestAnimationFrame(draw);
+}
+
+requestAnimationFrame(draw);
+
+// =============================
+// THIỆP NOEL TỰ ĐỘNG HIỆN
+// =============================
+
+let typingTimer;
+
+function showCard() {
+
+    clearInterval(typingTimer);
+
+    card.classList.add("show");
+    message.textContent = "";
+
+    let i = 0;
+
+    typingTimer = setInterval(() => {
+
+        message.textContent = greeting.slice(0, ++i);
+
+        if (i >= greeting.length) {
+            clearInterval(typingTimer);
+        }
+
+    }, 45);
+}
+
+function resetCard() {
+    clearInterval(typingTimer);
+    card.classList.remove("show");
+    message.textContent = "";
+}
+
+setTimeout(showCard, 8000);
+
+setInterval(() => {
+    resetCard();
+    setTimeout(showCard, 8000);
+}, 30000);
+
+</script>
+</body>
+</html>
